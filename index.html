@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5faf7">
+  <title>うんち日記</title>
+  <style>
+    :root {
+      --bg: #f5faf7;
+      --surface: #ffffff;
+      --text: #24332b;
+      --muted: #78877e;
+      --line: #e5eee8;
+      --green: #39866a;
+      --green-dark: #28664f;
+      --green-soft: #e7f3ec;
+      --blue-soft: #edf4fa;
+      --danger: #c65e5e;
+      --shadow: 0 8px 28px rgba(38, 76, 55, .07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+        "Noto Sans JP", "Yu Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 620px;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 18px 16px calc(108px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--green-soft);
+      font-size: 23px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      letter-spacing: .03em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .calendar-card {
+      padding: 17px 14px 13px;
+    }
+
+    .month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 3px 13px;
+    }
+
+    .month-title {
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    .month-nav {
+      display: flex;
+      gap: 7px;
+    }
+
+    .month-nav button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 11px;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .week,
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .week div {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 5px 0 8px;
+    }
+
+    .week div:first-child {
+      color: #c47a7a;
+    }
+
+    .week div:last-child {
+      color: #6e91b4;
+    }
+
+    .day {
+      border: 0;
+      background: transparent;
+      min-width: 0;
+      height: 49px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text);
+    }
+
+    .day .num {
+      font-size: 13px;
+    }
+
+    .day.outside {
+      color: #c4cdc7;
+    }
+
+    .day.today .num {
+      font-weight: 800;
+    }
+
+    .day.selected {
+      background: var(--green-soft);
+      outline: 1.5px solid #b9d9c7;
+    }
+
+    .day.selected .num {
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .day.has-record .dot {
+      background: var(--green);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 12px 4px 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .legend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 25px 3px 12px;
+    }
+
+    .section-head h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record {
+      display: flex;
+      gap: 13px;
+      padding: 12px;
+      align-items: center;
+    }
+
+    .thumb {
+      width: 78px;
+      height: 78px;
+      flex: 0 0 78px;
+      border-radius: 15px;
+      background: #f0f5f1;
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      color: #9aa89f;
+      font-size: 23px;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .record-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .record-date {
+      font-weight: 750;
+      font-size: 14px;
+    }
+
+    .record-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 400;
+    }
+
+    .record-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 7px 0 5px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 10px;
+    }
+
+    .comment {
+      color: #68766e;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .text-btn {
+      border: 0;
+      background: transparent;
+      padding: 3px 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .text-btn.delete {
+      color: var(--danger);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .empty .emoji {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .fab {
+      position: fixed;
+      z-index: 5;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 32px), 588px);
+      border: 0;
+      border-radius: 18px;
+      padding: 16px;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 8px 22px rgba(42, 112, 79, .25);
+      font-weight: 750;
+      font-size: 15px;
+    }
+
+    .fab:active,
+    .primary:active {
+      transform: scale(.99);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(22, 35, 28, .38);
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92svh;
+      overflow: auto;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 19px 18px calc(22px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 17px;
+    }
+
+    .sheet-head h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .close {
+      border: 0;
+      background: #eaf0ec;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      font-size: 19px;
+      color: #64736a;
+    }
+
+    .field {
+      margin: 14px 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .field input[type="date"],
+    .field input[type="time"],
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      color: var(--text);
+      padding: 12px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .photo-picker {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .photo-preview {
+      width: 104px;
+      height: 104px;
+      flex: 0 0 104px;
+      border-radius: 15px;
+      background: #eaf1ec;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #84948a;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbded1;
+      border-radius: 12px;
+      padding: 10px 13px;
+      background: #fff;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .upload-note {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+      margin-top: 7px;
+    }
+
+    .types {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .type-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 11px;
+      padding: 9px 0;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .type-btn small {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
+    .type-btn.active {
+      background: var(--green-soft);
+      border-color: #9fc9ae;
+      color: var(--green-dark);
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      background: var(--green);
+      color: #fff;
+      padding: 14px;
+      font-weight: 750;
+      margin-top: 8px;
+    }
+
+    .secondary {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--muted);
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .notice {
+      background: var(--blue-soft);
+      color: #55738a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 10px;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    @media (min-width:620px) {
+      .overlay {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .sheet {
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌱</div>
+        <div>
+          <h1>うんち日記</h1>
+          <div class="subtitle">毎日の記録を、少しずつ。</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="todayBtn" aria-label="今日に戻る">⌂</button>
+    </header>
+
+    <section class="card calendar-card" aria-label="排便記録カレンダー">
+      <div class="month-head">
+        <div class="month-title" id="monthTitle"></div>
+        <div class="month-nav">
+          <button id="prevMonth" aria-label="前の月">‹</button>
+          <button id="nextMonth" aria-label="次の月">›</button>
+        </div>
+      </div>
+      <div class="week">
+        <div>日</div>
+        <div>月</div>
+        <div>火</div>
+        <div>水</div>
+        <div>木</div>
+        <div>金</div>
+        <div>土</div>
+      </div>
+      <div class="days" id="calendarDays"></div>
+      <div class="legend"><span class="legend-dot"></span> 排便記録あり</div>
+    </section>
+
+    <div class="section-head">
+      <h2 id="listTitle">記録一覧</h2>
+      <span class="count" id="recordCount"></span>
+    </div>
+    <section class="record-list" id="recordList" aria-live="polite"></section>
+  </main>
+
+  <button class="fab" id="addBtn">＋　排便を記録する</button>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <section class="sheet">
+      <div class="sheet-head">
+        <h2 id="formTitle">排便を記録する</h2>
+        <button class="close" id="closeBtn" aria-label="閉じる">×</button>
+      </div>
+      <form id="recordForm">
+        <div class="field">
+          <label for="recordDate">日付</label>
+          <input type="date" id="recordDate" required>
+        </div>
+        <div class="field">
+          <label for="recordTime">時刻</label>
+          <input type="time" id="recordTime" required>
+        </div>
+        <div class="field">
+          <label>写真</label>
+          <div class="photo-picker">
+            <div class="photo-preview" id="photoPreview">📷<br>写真を選択</div>
+            <div>
+              <label class="upload-btn" for="photoInput">写真を選ぶ</label>
+              <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+              <div class="upload-note">カメラまたは写真ライブラリから選択できます。<br>写真はこの試作版では端末内に保存されます。</div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>便の形状（ブリストル便形状スケール）</label>
+          <div class="types" id="typeButtons">
+            <button type="button" class="type-btn" data-type="1">1<small>硬い</small></button>
+            <button type="button" class="type-btn" data-type="2">2<small>硬め</small></button>
+            <button type="button" class="type-btn" data-type="3">3<small>やや硬め</small></button>
+            <button type="button" class="type-btn" data-type="4">4<small>普通</small></button>
+            <button type="button" class="type-btn" data-type="5">5<small>軟らかめ</small></button>
+            <button type="button" class="type-btn" data-type="6">6<small>泥状</small></button>
+            <button type="button" class="type-btn" data-type="7">7<small>水様</small></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="recordComment">所感・気づいたこと</label>
+          <textarea id="recordComment" placeholder="例：少し硬め。排便に時間がかかった。"></textarea>
+        </div>
+        <button class="primary" type="submit" id="saveBtn">記録を保存する</button>
+        <button class="secondary" type="button" id="cancelBtn">キャンセル</button>
+        <div class="notice">この試作版は画面と操作の確認用です。データは現在使用中のブラウザ内に保存され、GoogleスプレッドシートやGoogle Driveには送信されません。</div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "unchi-diary-prototype-v1";
+      const today = new Date();
+      const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+      const pad = n => String(n).padStart(2, "0");
+      const fmtDate = s => { const d = parseDate(s); return `${d.getMonth() + 1}月${d.getDate()}日`; };
+      const weekday = s => ["日", "月", "火", "水", "木", "金", "土"][parseDate(s).getDay()];
+      const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      let viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      let selectedDate = dateKey(today);
+      let records = loadRecords();
+      let editingId = null;
+      let selectedType = null;
+      let photoData = "";
+
+      function loadRecords() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+        catch { return []; }
+      }
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+        catch { alert("端末の保存容量が不足しています。写真のサイズを小さくしてお試しください。"); }
+      }
+      function renderCalendar() {
+        const y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+        document.getElementById("monthTitle").textContent = `${y}年${m + 1}月`;
+        const first = new Date(y, m, 1);
+        const start = new Date(y, m, 1 - first.getDay());
+        const host = document.getElementById("calendarDays");
+        host.innerHTML = "";
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(start); d.setDate(start.getDate() + i);
+          const key = dateKey(d);
+          const inMonth = d.getMonth() === m;
+          const has = records.some(r => r.date === key);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "day" + (!inMonth ? " outside" : "") + (key === selectedDate ? " selected" : "") + (key === dateKey(today) ? " today" : "") + (has ? " has-record" : "");
+          b.innerHTML = `<span class="num">${d.getDate()}</span><span class="dot"></span>`;
+          b.setAttribute("aria-label", `${key}${has ? " 記録あり" : ""}`);
+          b.addEventListener("click", () => { selectedDate = key; render(); });
+          host.appendChild(b);
+        }
+      }
+      function renderList() {
+        const filtered = records.filter(r => r.date === selectedDate).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+        const allSorted = [...records].sort((a, b) => b.date.localeCompare(a.date) || (b.time || "").localeCompare(a.time || ""));
+        const list = document.getElementById("recordList");
+        const title = document.getElementById("listTitle");
+        const count = document.getElementById("recordCount");
+        title.textContent = `${fmtDate(selectedDate)}（${weekday(selectedDate)}）の記録`;
+        count.textContent = filtered.length ? `${filtered.length}件` : "記録なし";
+        // Selected day is shown first; when it has no entry, show the full recent history.
+        const shown = filtered.length ? filtered : allSorted;
+        if (!shown.length) {
+          list.innerHTML = `<div class="card empty"><div class="emoji">🌿</div>まだ記録がありません。<br>「排便を記録する」から追加できます。</div>`;
+          return;
+        }
+        list.innerHTML = shown.map(r => {
+          const photo = r.photo ? `<img src="${r.photo}" alt="記録した写真">` : "📷";
+          return `<article class="card record">
+            <div class="thumb">${photo}</div>
+            <div class="record-main">
+              <div class="record-date">${fmtDate(r.date)}<span class="record-time">${escapeHTML(r.time || "")}</span></div>
+              <div class="record-meta">${r.stoolType ? `<span class="pill">形状 ${r.stoolType}</span>` : ""}${r.photo ? '<span class="pill">写真あり</span>' : ""}</div>
+              <div class="comment">${escapeHTML(r.comment || "所感なし")}</div>
+              <div class="record-actions"><button class="text-btn" data-edit="${r.id}">編集</button><button class="text-btn delete" data-delete="${r.id}">削除</button></div>
+            </div>
+          </article>`;
+        }).join("");
+        list.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openForm(b.dataset.edit)));
+        list.querySelectorAll("[data-delete]").forEach(b => b.addEventListener("click", () => deleteRecord(b.dataset.delete)));
+      }
+      function render() { renderCalendar(); renderList(); }
+      function openForm(id = null) {
+        editingId = id;
+        selectedType = null;
+        photoData = "";
+        const r = id ? records.find(x => x.id === id) : null;
+        document.getElementById("formTitle").textContent = r ? "記録を編集する" : "排便を記録する";
+        document.getElementById("recordDate").value = r?.date || selectedDate;
+        document.getElementById("recordTime").value = r?.time || `${pad(today.getHours())}:${pad(today.getMinutes())}`;
+        document.getElementById("recordComment").value = r?.comment || "";
+        photoData = r?.photo || "";
+        if (r?.stoolType) selectedType = Number(r.stoolType);
+        document.getElementById("photoInput").value = "";
+        renderPhoto();
+        renderTypes();
+        document.getElementById("saveBtn").textContent = r ? "変更を保存する" : "記録を保存する";
+        document.getElementById("overlay").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeForm() {
+        document.getElementById("overlay").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      function renderPhoto() {
+        const p = document.getElementById("photoPreview");
+        p.innerHTML = photoData ? `<img src="${photoData}" alt="選択した写真">` : "📷<br>写真を選択";
+      }
+      function renderTypes() {
+        document.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.type) === selectedType));
+      }
+      function compressImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              const max = 1000, scale = Math.min(1, max / Math.max(img.width, img.height));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.72));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      function deleteRecord(id) {
+        if (!confirm("この記録を削除しますか？")) return;
+        records = records.filter(r => r.id !== id); persist(); render();
+      }
+      document.getElementById("prevMonth").addEventListener("click", () => { viewMonth.setMonth(viewMonth.getMonth() - 1); renderCalendar(); });
+      document.getElementById("nextMonth").addEventListener("click", () => { viewMonth.setMonth(viewMonth.getMonth() + 1); renderCalendar(); });
+      document.getElementById("todayBtn").addEventListener("click", () => { selectedDate = dateKey(today); viewMonth = new Date(today.getFullYear(), today.getMonth(), 1); render(); });
+      document.getElementById("addBtn").addEventListener("click", () => openForm());
+      document.getElementById("closeBtn").addEventListener("click", closeForm);
+      document.getElementById("cancelBtn").addEventListener("click", closeForm);
+      document.getElementById("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeForm(); });
+      document.getElementById("typeButtons").addEventListener("click", e => {
+        const b = e.target.closest("[data-type]"); if (!b) return;
+        selectedType = Number(b.dataset.type); renderTypes();
+      });
+      document.getElementById("photoInput").addEventListener("change", async e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        if (!file.type.startsWith("image/")) { alert("画像ファイルを選択してください。"); return; }
+        try { photoData = await compressImage(file); renderPhoto(); }
+        catch { alert("写真を読み込めませんでした。別の写真をお試しください。"); }
+      });
+      document.getElementById("recordForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const date = document.getElementById("recordDate").value;
+        const time = document.getElementById("recordTime").value;
+        if (!date || !time) { alert("日付と時刻を入力してください。"); return; }
+        const id = editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const old = records.find(r => r.id === id);
+        const record = { id, date, time, photo: photoData, stoolType: selectedType, comment: document.getElementById("recordComment").value.trim(), createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+        if (editingId) records = records.map(r => r.id === id ? record : r);
+        else records.push(record);
+        persist();
+        selectedDate = date; viewMonth = new Date(parseDate(date).getFullYear(), parseDate(date).getMonth(), 1);
+        closeForm(); render();
+      });
+      render();
+    })();
+  </script>
+</body>
+
+</html>
