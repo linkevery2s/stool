@@ -7,6 +7,10 @@
   <meta name="theme-color" content="#f5faf7">
   <title>うんち日記</title>
   <style>
+    html {
+      scrollbar-gutter: stable;
+    }
+
     :root {
       --bg: #f5faf7;
       --surface: #ffffff;
@@ -358,7 +362,10 @@
       font-size: 15px;
     }
 
-    .fab:active,
+    .fab:active {
+      transform: translateX(-50%) scale(.99);
+    }
+
     .primary:active {
       transform: scale(.99);
     }
@@ -554,6 +561,45 @@
         border-radius: 24px;
       }
     }
+
+    /* 写真拡大モーダル */
+    .photo-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.92);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .photo-modal.active {
+      display: flex;
+    }
+
+    .photo-modal img {
+      max-width: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .photo-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      color: white;
+      background: transparent;
+      border: none;
+      font-size: 36px;
+      cursor: pointer;
+      padding: 8px 14px;
+    }
+
+    .thumb img {
+      cursor: zoom-in;
+    }
   </style>
 </head>
 
@@ -646,9 +692,14 @@
         </div>
         <button class="primary" type="submit" id="saveBtn">記録を保存する</button>
         <button class="secondary" type="button" id="cancelBtn">キャンセル</button>
-        <div class="notice">この試作版は画面と操作の確認用です。データは現在使用中のブラウザ内に保存され、GoogleスプレッドシートやGoogle Driveには送信されません。</div>
       </form>
     </section>
+  </div>
+
+  <div id="photoModal" class="photo-modal">
+    <button type="button" class="photo-modal-close" id="photoModalClose" aria-label="閉じる">×</button>
+
+    <img id="photoModalImage" src="" alt="記録写真の拡大表示">
   </div>
 
   <script>
@@ -746,7 +797,7 @@
                   photoId: record.photoId
                 });
 
-                record.photo = photoResult;
+                record.photo = photoResult.dataUrl;
 
               } catch (error) {
                 console.error("写真取得エラー:", error);
@@ -1231,7 +1282,45 @@
 
       loadRecords();
 
+      // ----------------------------
+      // 写真拡大モーダル
+      // ----------------------------
+
+      const photoModal = document.getElementById("photoModal");
+      const photoModalImage = document.getElementById("photoModalImage");
+
+      document.getElementById("recordList").addEventListener("click", e => {
+        const img = e.target.closest(".thumb img");
+        if (!img) return;
+
+        photoModalImage.src = img.src;
+        photoModal.classList.add("active");
+        document.body.style.overflow = "hidden";
+      });
+
+      function closePhotoModal() {
+        photoModal.classList.remove("active");
+        photoModalImage.src = "";
+        document.body.style.overflow = "";
+      }
+
+      document.getElementById("photoModalClose")
+        .addEventListener("click", closePhotoModal);
+
+      photoModal.addEventListener("click", e => {
+        if (e.target === photoModal) {
+          closePhotoModal();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closePhotoModal();
+        }
+      });
+
     })();
+
   </script>
 </body>
 
