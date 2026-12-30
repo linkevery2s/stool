@@ -21,6 +21,26 @@
       scrollbar-gutter: stable;
     }
 
+    /* 横方向のスクロールを防止 */
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .overlay {
+      overflow-x: hidden;
+    }
+
+    .sheet {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     :root {
       --bg: #f5faf7;
       --surface: #ffffff;
