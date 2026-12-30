@@ -456,7 +456,11 @@
     .field input[type="date"],
     .field input[type="time"],
     .field textarea {
+      display: block;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
       border: 1px solid var(--line);
       border-radius: 13px;
       background: #fff;
