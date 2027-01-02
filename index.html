@@ -943,6 +943,8 @@
           .filter(r => r.date === selectedDate)
           .sort((a, b) => (b.time || "").localeCompare(a.time || ""));
 
+        const isTodayView = selectedDate === dateKey(today);
+
         const allSorted = [...records].sort(
           (a, b) =>
             b.date.localeCompare(a.date) ||
@@ -955,9 +957,13 @@
           `${fmtDate(selectedDate)}（${weekday(selectedDate)}）の記録`;
 
         document.getElementById("recordCount").textContent =
-          filtered.length ? `${filtered.length}件` : "記録なし";
+          isTodayView
+            ? `全${allSorted.length}件`
+            : (filtered.length ? `${filtered.length}件` : "記録なし");
 
-        const shown = filtered.length ? filtered : allSorted;
+        const shown = isTodayView
+          ? allSorted
+          : (filtered.length ? filtered : allSorted);
 
         if (!shown.length) {
           list.innerHTML = `
